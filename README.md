@@ -10,11 +10,33 @@
 - `用 $jk-country-style 为这篇博客比较 JP 和 FR，用同一份原稿做两版预览。`
 - `用 $jk-country-style 为这篇展览通讯选一套适合大图和展签的风格，给出排版方案。`
 
+## 将 Markdown 排成成稿
+
+使用 Node.js 20.19 或更新版本。在项目根目录安装一次锁定的运行依赖，然后指定原稿、主题和平台。
+
+```bash
+npm ci --ignore-scripts
+node scripts/format.mjs render article.md --theme DK --platform wechat --out out
+node scripts/format.mjs render article.md --theme DK --platform blog --out out
+```
+
+校验通过后会保存正文 `.html` 和 `-preview.html`。在浏览器打开预览，用按钮复制富文本。博客正文是可嵌入站点的 `<article>`，公众号正文是带内联样式的 `<section>`。可对编辑过的正文再次运行平台校验。
+
+```bash
+node scripts/format.mjs check out/article-DK-wechat.html --platform wechat
+```
+
+用 Markdown 一级标题作题名，二级标题分章。没有一级标题时采用文件名。主题可调整首图和引语位置。独立成段的图片以 Markdown `title` 作为图注，替代文字保持原样。原稿目录内以相对路径引用的 PNG、JPEG、GIF 和 WebP 会内嵌，网页图片保留地址。博客也可保留 `/images/` 一类的站点路径，浏览器预览中需要从对应站点查看这些图。
+
+要使用主题原有的数字组，在一个 Markdown 引用中分三段写加粗数字、单位和说明，例如 `> **42**`、`> 条记录`、`> 截至周五`，用只含 `>` 的空行分段。
+
+成稿校验覆盖结构、样式、图片和链接地址、样张占位符，并核对原稿各块的文字、链接、图片、代码和表格。公众号编辑器的最终回显以实贴为准。
+
 ## 浏览与取样
 
 在浏览器中打开 [72 套正式主题库](themes/index.html)，可按主题名、国家代码和文章结构查找。每套含原版正文、48 个预览区块及 24 个可复制组件。
 
-在主题页切到「设计与套用」，可查看设计变量、原版阅读顺序和 Markdown 映射，并下载 HTML 正文骨架及 Markdown 使用配方。主题库支持离线使用。命令行使用 Node.js 标准库。
+在主题页切到「设计与套用」，可查看设计变量、原版阅读顺序和 Markdown 映射，并下载 HTML 正文骨架及 Markdown 使用配方。主题库支持离线使用。
 
 ```bash
 node scripts/theme.mjs list

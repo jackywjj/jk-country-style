@@ -52,46 +52,8 @@
     renderResults();
   }
 
-  function selectContents(element) {
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    return selection;
-  }
-
   async function copyHtml(html, preview) {
-    const text = preview.innerText;
-    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({
-          'text/html': new Blob([html], { type: 'text/html' }),
-          'text/plain': new Blob([text], { type: 'text/plain' })
-        })]);
-        announce('已复制，可粘贴到公众号正文。');
-        return;
-      } catch {
-        // Try the browser's copy event before leaving the preview selected.
-      }
-    }
-    const selection = selectContents(preview);
-    const write = (event) => {
-      if (!event.clipboardData) return;
-      event.clipboardData.setData('text/html', html);
-      event.clipboardData.setData('text/plain', text);
-      event.preventDefault();
-    };
-    document.addEventListener('copy', write);
-    let copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch {
-      // Keep the preview selected for manual copy.
-    } finally {
-      document.removeEventListener('copy', write);
-    }
-    if (copied) selection.removeAllRanges();
+    const copied = await copyArticleHtml(html, preview);
     announce(copied ? '已复制，可粘贴到公众号正文。' : '已选中区块，请按 ⌘C 或 Ctrl+C 复制。');
   }
 
