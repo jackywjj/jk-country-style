@@ -47,4 +47,14 @@ node scripts/theme.mjs show DK --html
 
 `show … --html` 返回用于套排的演示片段，其中 `{{PHOTO_*}}` 为图片占位符。用于正式稿件时，按 [平台排版指南](SKILL.md#输出与检查) 填入原文和图片。
 
+## 关于作者
+
+**Jacky Wu** · [GitHub @jackywjj](https://github.com/jackywjj)
+
+- 联系邮箱 · [ecstorm@gmail.com](mailto:ecstorm@gmail.com)
+- 微信公众号 · **玩AI的杰克**
+- 微信视频号 · **玩AI的杰克**
+
+在微信中搜索「玩AI的杰克」即可找到同名公众号和视频号。
+
 [MIT 许可证](LICENSE)
