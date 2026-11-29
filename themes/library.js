@@ -3,11 +3,9 @@
   const { build, escape, withPhotos } = countryComponents;
   const main = document.querySelector('#library');
   const status = document.querySelector('#action-status');
-  const themeCode = new URLSearchParams(location.search).get('theme')?.toUpperCase();
-  const theme = themes.find(({ code }) => code === themeCode);
   let messageTimer;
 
-  const themeHref = (code) => '?theme=' + code;
+  const themeHref = (code, view) => '#theme/' + code + (view ? '/' + view : '');
   const palette = ({ main: primary, pale, accent }) =>
     '<div class="palette" aria-label="主色 ' + primary + '，浅底 ' + pale + '，点睛色 ' + accent + '">' +
     [primary, pale, accent].map((color) => '<span style="background-color:' + color + '"></span>').join('') + '</div>';
@@ -41,7 +39,7 @@
       });
       count.textContent = '显示 ' + matching.length + ' 套';
       const cards = matching.map((sample) => (
-        '<li><a class="theme-link" data-theme="' + sample.code + '" href="' + themeHref(sample.code) + '">' + palette(sample) +
+        '<li><a class="theme-link" data-library-route data-theme="' + sample.code + '" href="' + themeHref(sample.code) + '">' + palette(sample) +
         '<span><span class="theme-name">' + escape(sample.name) + ' <small>' + sample.code + '</small></span><br>' +
         '<span class="theme-note">' + escape(sample.note) + '</span></span></a></li>'
       )).join('');
@@ -66,7 +64,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function showTheme() {
+  function showTheme(theme) {
     const design = build(theme);
     const components = design.groups.flatMap(({ blocks }) => blocks);
     const core = components.filter(({ core: reusable }) => reusable);
@@ -86,16 +84,16 @@
     document.title = theme.name + ' · 国家色主题库';
     main.innerHTML = `
       <header class="details-head">
-        <a href="index.html">返回主题索引</a>
+        <a href="#themes" data-library-route>返回主题索引</a>
         <h1>${escape(theme.name)}</h1>
         <p>${escape(theme.country)} · ${theme.code} · ${escape(theme.note)}</p>
         ${palette(theme)}
       </header>
       <div class="theme-tools">
         <nav class="view-switch" aria-label="主题内容">
-          <a data-view="article" href="#article">原版正文</a>
-          <a data-view="blocks" href="#blocks">${components.length} 个区块</a>
-          <a data-view="recipe" href="#recipe">设计与套用</a>
+          <a data-library-route data-view="article" href="${themeHref(theme.code, 'article')}">原版正文</a>
+          <a data-library-route data-view="blocks" href="${themeHref(theme.code, 'blocks')}">${components.length} 个区块</a>
+          <a data-library-route data-view="recipe" href="${themeHref(theme.code, 'recipe')}">设计与套用</a>
         </nav>
         <span class="theme-note">${core.length} 个常用组件可复制</span>
       </div>
@@ -116,7 +114,8 @@
     }
 
     function showBlocks() {
-      const jumps = design.groups.map(({ id, label }) => '<a href="#block-' + id + '">' + label + '</a>').join('');
+      const jumps = design.groups.map(({ id, label }) =>
+        '<a data-library-route href="' + themeHref(theme.code, 'block-' + id) + '">' + label + '</a>').join('');
       content.innerHTML = `
         <nav aria-label="区块类别" class="group-jumps">${jumps}</nav>
         ${design.groups.map(({ id, label, blocks }) => `
@@ -196,10 +195,9 @@
     }
 
     let activeView;
-    function changeView() {
-      const hash = location.hash.slice(1);
-      const blockLink = hash.startsWith('block-') || hash.startsWith('component-');
-      const view = blockLink ? 'blocks' : ['blocks', 'recipe'].includes(hash) ? hash : 'article';
+    function changeView(section) {
+      const blockLink = section.startsWith('block-') || section.startsWith('component-');
+      const view = blockLink ? 'blocks' : ['blocks', 'recipe'].includes(section) ? section : 'article';
       if (view !== activeView) {
         activeView = view;
         status.textContent = '';
@@ -209,7 +207,7 @@
         }
         ({ article: showArticle, blocks: showBlocks, recipe: showRecipe })[view]();
       }
-      if (blockLink) document.getElementById(hash)?.scrollIntoView();
+      if (blockLink) document.getElementById(section)?.scrollIntoView();
     }
 
     content.addEventListener('click', (event) => {
@@ -219,10 +217,49 @@
       const preview = button.closest('.component-item').querySelector('.block-example');
       copyHtml(html, preview);
     });
-    window.addEventListener('hashchange', changeView);
-    changeView();
+    return changeView;
   }
 
-  if (theme) showTheme();
-  else showIndex();
+  const indexTitle = document.title;
+  let activeTheme;
+  let changeView;
+
+  function renderRoute(fragment = location.hash) {
+    const hash = fragment.slice(1);
+    const [prefix, code, section = ''] = hash.split('/');
+    const legacyCode = new URLSearchParams(location.search).get('theme');
+    const selected = prefix === 'theme' ? code : hash === 'themes' ? null : legacyCode;
+    const theme = themes.find(({ code: key }) => key === selected?.toUpperCase()) ?? null;
+    if (theme !== activeTheme) {
+      activeTheme = theme;
+      status.textContent = '';
+      window.scrollTo(0, 0);
+      if (theme) {
+        changeView = showTheme(theme);
+      } else {
+        changeView = undefined;
+        document.title = indexTitle;
+        showIndex();
+      }
+    }
+    changeView?.(prefix === 'theme' ? section : hash);
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-library-route]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const fragment = link.getAttribute('href');
+    if (location.hash !== fragment) {
+      try {
+        history.pushState(null, '', fragment);
+      } catch (error) {
+        // Some local previews restrict history updates. Rendering still works in place.
+        if (error.name !== 'SecurityError') throw error;
+      }
+    }
+    renderRoute(fragment);
+  });
+  window.addEventListener('hashchange', () => renderRoute());
+  renderRoute();
 })();
