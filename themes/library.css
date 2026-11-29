@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  --paper: #f1efe8;
+  --sheet: #fffefa;
+  --ink: #191e20;
+  --muted: #495451;
+  --edge: #c3c9bf;
+  --green: #25483e;
+  --wash: #dde8db;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); }
+a { color: var(--green); text-underline-offset: .22em; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #a73c21; outline-offset: 4px; }
+.site-bar, .site-main { width: min(100% - 40px, 1120px); margin-inline: auto; }
+.site-bar { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 17px 0; border-bottom: 1px solid var(--edge); }
+.wordmark { color: var(--ink); font-weight: 800; text-decoration: none; }
+.site-bar nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.site-main { padding-bottom: 64px; }
+.masthead { padding: clamp(26px, 6vw, 66px) 0 20px; }
+.masthead h1 { margin: 0; font: 780 clamp(34px, 6vw, 64px)/1.12 var(--serif); }
+.masthead p { margin: 12px 0 0; color: var(--muted); }
+.index-controls, .sample-tools, .theme-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.index-controls { padding: 12px 0 15px; border-block: 1px solid var(--edge); }
+.filter-input { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.filter-input input { width: min(260px, 100%); max-width: 100%; padding: 7px 9px; border: 1px solid #8c9990; border-radius: 0; color: var(--ink); background: var(--sheet); }
+.results-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+.theme-link { display: grid; gap: 8px; grid-template-rows: auto 1fr; height: 100%; padding: 12px; border: 1px solid var(--edge); background: var(--sheet); color: var(--ink); text-decoration: none; }
+.theme-link:hover { border-color: var(--green); background: #f6faf3; }
+.palette { display: grid; grid-template-columns: 5fr 3fr 2fr; overflow: hidden; border: 1px solid var(--edge); height: 12px; }
+.theme-link .theme-name { font: 750 19px/1.35 var(--serif); }
+.theme-link .theme-name small { margin-inline-start: 5px; font: 11px var(--mono); color: var(--muted); }
+.theme-note { color: var(--muted); font-size: 13px; }
+.details-head { padding: 22px 0 16px; }
+.details-head h1 { margin: 12px 0 8px; font: 780 clamp(30px, 5vw, 52px)/1.2 var(--serif); }
+.details-head p { margin: 6px 0; }
+.details-head .palette { max-width: 320px; height: 17px; margin-top: 13px; }
+.theme-tools { align-items: baseline; padding-block: 11px; border-bottom: 1px solid var(--edge); }
+.view-switch, .group-jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+.view-switch a, .group-jumps a, .action { display: inline-block; padding: 5px 9px; border: 1px solid var(--edge); color: var(--green); background: var(--sheet); text-decoration: none; line-height: 1.55; }
+.view-switch a[aria-current], .action.primary { color: white; border-color: var(--green); background: var(--green); }
+.action:hover, .group-jumps a:hover { border-color: var(--green); }
+.sample-frame { width: min(100%, 677px); margin: 0 auto; overflow: hidden; background: white; outline: 1px solid var(--edge); }
+.sample-frame img { max-width: 100%; }
+.sample-tools { width: min(100%, 677px); margin: 14px auto 9px; }
+.sample-tools h2 { margin: 0; font-size: 17px; }
+.article-sample, .block-example { overflow: hidden; min-width: 0; }
+.group-jumps { margin: 14px 0 16px; }
+.component-group { scroll-margin-top: 12px; margin-top: 22px; }
+.component-group h2, .handbook h2 { margin: 0 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--edge); font: 750 24px/1.35 var(--serif); }
+.component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.component-item { min-width: 0; border: 1px solid var(--edge); background: var(--sheet); }
+.component-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 8px 10px; }
+.component-head h3 { margin: 0; font-size: 15px; }
+.component-head .action { font-size: 12px; }
+.component-item > p { margin: 0; padding: 0 10px 9px; color: var(--muted); font-size: 13px; }
+.block-example { border-top: 1px solid var(--edge); }
+.block-example > section { min-height: 56px; }
+.handbook { max-width: 760px; margin: 0 auto; overflow-wrap: anywhere; }
+.handbook section { margin-top: 22px; }
+.handbook ul, .handbook ol { padding-inline-start: 24px; }
+.handbook table { width: 100%; border-collapse: collapse; background: var(--sheet); }
+.handbook table caption { text-align: left; font-weight: 750; margin-bottom: 8px; }
+.handbook th, .handbook td { padding: 8px 9px; border: 1px solid var(--edge); text-align: left; vertical-align: top; }
+.handbook thead th { background: var(--wash); }
+.handbook td code, .handbook pre { font-family: var(--mono); }
+.handbook pre { overflow: auto; max-height: 360px; padding: 12px; background: var(--sheet); border: 1px solid var(--edge); white-space: pre-wrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.action-status:not(:empty) { position: fixed; inset: auto 15px 10px; z-index: 3; width: fit-content; margin: 0 auto; padding: 7px 11px; color: white; background: var(--green); pointer-events: none; }
+[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .component-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 440px) {
+  .site-bar, .site-main { width: calc(100% - 20px); }
+  .sample-frame { width: calc(100% + 20px); margin-left: -10px; outline: none; }
+  .component-head { padding-inline: 7px; }
+  .component-item > p { padding-inline: 7px; }
+  .handbook th, .handbook td { padding: 5px; }
+}
