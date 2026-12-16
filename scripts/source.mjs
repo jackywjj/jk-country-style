@@ -93,12 +93,15 @@ export function readSource(input, { inputPath, platform, fallbackTitle, coverRol
   const metricGroup = rest.find(metricBlock);
   const metric = metricGroup ? elements(metricGroup) : [];
   const quote = rest.find((node) => node.tagName === 'blockquote' && node !== metricGroup);
+  const coverImages = [];
   const lead = [];
   const chapters = [];
   for (const node of rest) {
     if (node === quote || node === metricGroup) continue;
     if (/^h[12]$/u.test(node.tagName)) {
       chapters.push({ heading: node, body: [] });
+    } else if (coverRole !== undefined && !chapters.length && standaloneImage(node)) {
+      coverImages.push(node);
     } else {
       (chapters.at(-1)?.body ?? lead).push(node);
     }
@@ -119,34 +122,18 @@ export function readSource(input, { inputPath, platform, fallbackTitle, coverRol
 
   for (const [index, chapter] of chapters.entries()) {
     chapter.number = index + 1;
-    chapter.imageIndex = chapter.body.findIndex(standaloneImage);
-    if (chapter.imageIndex >= 0) [chapter.image] = chapter.body.splice(chapter.imageIndex, 1);
   }
-
-  let cover;
-  if (coverRole !== undefined) {
-    const coverChapters = chapterBindings(chapters)[coverRole];
-    const preferred = coverChapters.find((chapter) => chapter.image);
-    const leadImage = lead.findIndex(standaloneImage);
-    if (preferred) {
-      cover = preferred.image;
-      preferred.image = undefined;
-    } else if (leadImage >= 0) {
-      [cover] = lead.splice(leadImage, 1);
-    } else {
-      const alternative = chapters.find((chapter) => chapter.image);
-      if (alternative) {
-        cover = alternative.image;
-        alternative.image = undefined;
-      }
-    }
-    for (const chapter of coverChapters) {
-      if (chapter.image) chapter.body.splice(chapter.imageIndex, 0, chapter.image);
-      chapter.image = undefined;
+  // A photo-first layout also supplies the original frame for in-article photos.
+  // They keep their own source positions, even when a separate cover is present.
+  for (const [role, group] of chapterBindings(chapters).entries()) {
+    for (const chapter of group) {
+      chapter.images = chapter.body.filter(standaloneImage);
+      chapter.body = chapter.body.filter((node) => !standaloneImage(node));
+      if (role === coverRole) coverImages.push(...chapter.images);
     }
   }
 
   const inputBlocks = (blocks.includes(title) ? blocks : [title, ...blocks])
     .flatMap((node) => node === metricGroup ? metric : [node]);
-  return { title, lead, chapters, quote, metric, ending, cover, blocks: inputBlocks };
+  return { title, lead, chapters, quote, metric, ending, coverImages, blocks: inputBlocks };
 }

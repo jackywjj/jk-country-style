@@ -58,7 +58,7 @@ export function readLayout(theme, story) {
     }
     if (attribute(node, 'leaf') !== undefined) {
       const label = textOf(node).trim();
-      const ordinal = label.match(/^(第\s*)?(0?[1-3])([.．、／\/：:\s]*)(章|场|站)?(.*)$/u);
+      const ordinal = label.match(/^(第\s*)?(0?[1-3])([.．、／\/：:\s]*)([章场站]$)?(.*)$/u);
       const labelRole = story.chapters.findIndex(({ index, context }) => index === label || context === label);
       if (ordinal && (!ordinal[5] || /^[\s\u3000]+$/u.test(ordinal[3]))) {
         const role = Number(ordinal[2]) - 1;
@@ -74,6 +74,11 @@ export function readLayout(theme, story) {
       return node.tagName === 'br' || (children.length && !textOf(node).trim())
         ? { node, decoration: true, roles: [], global: false, children }
         : null;
+    }
+    // A figure number inside a picture frame should disappear with its picture.
+    const frame = substantive.find(({ slot }) => slot?.kind === 'cover' || slot?.kind === 'figure');
+    if (frame && substantive.every((part) => part === frame || part.node.tagName === 'p' && !part.slot)) {
+      frame.required = true;
     }
     return {
       node, children,
@@ -119,6 +124,7 @@ export function fillLayout(plan, chapters, fill, rootTag) {
         expanded = bindings[role].flatMap((item) => group.flatMap((part) => render(part, item)));
         index = end;
       }
+      if (child.required && !expanded.length) return [];
       active ||= expanded.length > 0;
       children.push(...expanded);
     }
@@ -130,4 +136,50 @@ export function fillLayout(plan, chapters, fill, rootTag) {
   }
 
   return render(plan, undefined, true)[0];
+}
+
+export function restoreSourceOrder(root, sourceIndex) {
+  const headingTag = root.tagName === 'article' ? 'h2' : 'h3';
+  // Split only where a styled group would otherwise separate neighboring source blocks.
+  function fragments(node) {
+    const index = sourceIndex(node);
+    if (index !== undefined) return [{ first: index, last: index, nodes: [node] }];
+
+    const parts = elements(node).flatMap(fragments);
+    // Chapter labels follow the heading, even if a photo was between them in the
+    // sample. Keep independent indexes and figure numbers in their own groups.
+    const heading = node !== root && parts.find((part) => part.nodes[0].tagName === headingTag);
+    const groups = [];
+    const leading = [];
+    let anchor;
+    for (const child of parts) {
+      if (child.first === undefined) {
+        (anchor?.nodes ?? leading).push(...child.nodes);
+      } else {
+        if (!heading || child === heading) anchor = child;
+        groups.push(child);
+      }
+    }
+    if (!groups.length) return [{ nodes: [node] }];
+    (heading || groups[0]).nodes.unshift(...leading);
+
+    groups.sort((a, b) => a.first - b.first);
+    const contiguous = [];
+    for (const group of groups) {
+      const previous = contiguous.at(-1);
+      if (previous?.last + 1 === group.first) {
+        previous.last = group.last;
+        previous.nodes.push(...group.nodes);
+      } else {
+        contiguous.push(group);
+      }
+    }
+    const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
+    return contiguous.map(({ first, last, nodes }) => ({
+      first, last, nodes: [element(node.tagName, attrs, nodes)],
+    }));
+  }
+
+  const [ordered] = fragments(root);
+  return ordered.nodes[0];
 }
