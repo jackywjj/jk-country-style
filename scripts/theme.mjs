@@ -1,4 +1,4 @@
-import { readCatalog } from './catalog.mjs';
+import { readCatalog, readRecipes } from './catalog.mjs';
 
 const usage = '用法：node scripts/theme.mjs list [关键词] 或 show <主题代码> [--html]';
 const [command, value, option, ...extra] = process.argv.slice(2);
@@ -20,7 +20,7 @@ if (command === '--help' && !value) {
     process.exitCode = 1;
   } else {
     const { article, ...details } = theme;
-    console.log(option === '--html' ? article : JSON.stringify(details, null, 2));
+    console.log(option === '--html' ? article : JSON.stringify({ ...details, recipe: readRecipes()[theme.code] }, null, 2));
   }
 } else {
   console.error(usage);

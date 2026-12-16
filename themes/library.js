@@ -71,6 +71,9 @@
     const blockById = new Map(components.map((block) => [block.id, block]));
     const order = design.landmarks.join(' → ');
     const usage = theme.use ? '适用题材包括' + theme.use + '。' : '';
+    const { focus, grouping, accent } = countryRecipes[theme.code];
+    const recipeHeadings = ['套用项', '做法'];
+    const recipeRows = [['首屏焦点', focus], ['章节分组', grouping], ['点睛色用法', accent]];
     const getBlock = (id) => design.wrap(blockById.get(id).html);
     const markdownCell = (value) => String(value).replaceAll('|', '\\|');
     const markdownTable = (headings, rows) =>
@@ -143,18 +146,19 @@
       content.innerHTML = `
         <div class="handbook">
           <section>
-            <h2>设计变量</h2>
-            ${variables}
-          </section>
-          <section>
             <h2>使用配方</h2>
             <p>${escape(theme.summary)}${escape(usage)}</p>
+            ${makeTable(recipeHeadings, recipeRows)}
             <p><strong>原版阅读顺序</strong><br>${escape(order)}</p>
             <ol>
               <li>先按原版顺序标记题名、章题、图注和结尾，再将实际稿件的文图填入骨架。</li>
               <li>保持图注与对应图片相邻。有三章以外的内容时，选择相同作用的章组继续编排。</li>
               <li>用原版数字组或短引语强调关键材料，核对 320px、390px 渲染后再到公众号编辑器实贴。</li>
             </ol>
+          </section>
+          <section>
+            <h2>设计变量</h2>
+            ${variables}
           </section>
           <section>
             <h2>Markdown 映射</h2>
@@ -182,9 +186,9 @@
           .filter((block) => block.core).map((block) => [label, block.label, block.use]));
         const markdown = [
           '# ' + theme.name + ' · ' + theme.code,
-          '## 设计变量', markdownTable(['变量', '值'], design.variables),
-          '## 使用配方', theme.summary + usage, '原版阅读顺序', order,
+          '## 使用配方', theme.summary + usage, markdownTable(recipeHeadings, recipeRows), '原版阅读顺序', order,
           '保持文图归属与原稿语义，使用对应章组扩充正文。先检查 320px、390px 的字号和换行，再确认公众号编辑器回显。',
+          '## 设计变量', markdownTable(['变量', '值'], design.variables),
           '## 常用组件', markdownTable(['类别', '组件', '用法'], library),
           '## Markdown 映射', markdownTable(['稿件元素', '组件', '套用方式'], entries),
           '## 正文骨架', '替换双花括号字段，并将图片宽高、地址和替代文字换成实际数据。',
